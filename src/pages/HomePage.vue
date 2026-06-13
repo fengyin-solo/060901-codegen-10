@@ -3,12 +3,14 @@ import { ref, onMounted } from 'vue'
 import { useRouter } from 'vue-router'
 import { useRoom } from '@/composables/useRoom'
 import { useExpire } from '@/composables/useExpire'
+import { useEchoWall } from '@/composables/useEchoWall'
 import RoomCard from '@/components/RoomCard.vue'
 import { copyToClipboard } from '@/utils/helpers'
 
 const router = useRouter()
 const { activeRooms, createRoom, joinRoomByCode, error, loadRooms } = useRoom()
 const { checkAndCleanExpiredRooms } = useExpire()
+const { activeEchoWalls, loadEchoWalls } = useEchoWall()
 
 const showCreateModal = ref(false)
 const showJoinModal = ref(false)
@@ -20,8 +22,13 @@ const copySuccess = ref(false)
 
 onMounted(() => {
   loadRooms()
+  loadEchoWalls()
   checkAndCleanExpiredRooms()
 })
+
+const goToEchoWall = () => {
+  router.push('/echo-wall')
+}
 
 const handleCreateRoom = () => {
   if (!roomName.value.trim() || !hostName.value.trim()) return
@@ -81,7 +88,7 @@ const closeModals = () => {
         </p>
       </header>
 
-      <div class="flex flex-wrap justify-center gap-4 mb-10">
+      <div class="flex flex-wrap justify-center gap-4 mb-6">
         <button 
           class="px-8 py-3 bg-gradient-to-r from-purple-500 to-pink-500 text-white rounded-full font-medium shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all flex items-center gap-2"
           @click="showCreateModal = true"
@@ -95,6 +102,22 @@ const closeModals = () => {
         >
           <span class="text-xl">🚪</span>
           加入房间
+        </button>
+      </div>
+
+      <div class="flex justify-center mb-10">
+        <button 
+          class="px-6 py-2.5 bg-slate-900/80 text-white rounded-full font-medium shadow-lg hover:shadow-xl transform hover:-translate-y-0.5 transition-all flex items-center gap-2 backdrop-blur-sm border border-white/10"
+          @click="goToEchoWall"
+        >
+          <span class="text-lg">🎭</span>
+          匿名回音墙
+          <span 
+            v-if="activeEchoWalls.length > 0"
+            class="ml-1 px-2 py-0.5 rounded-full text-xs bg-gradient-to-r from-purple-500 to-pink-500"
+          >
+            {{ activeEchoWalls.length }}
+          </span>
         </button>
       </div>
 
@@ -117,7 +140,7 @@ const closeModals = () => {
         <p class="text-gray-500 text-lg">还没有房间，创建一个开始聚会吧！</p>
       </div>
 
-      <div class="mt-16 grid grid-cols-1 md:grid-cols-3 gap-6">
+      <div class="mt-16 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
         <div class="bg-white rounded-2xl p-6 shadow-md">
           <div class="text-3xl mb-3">📝</div>
           <h3 class="font-bold text-gray-800 mb-2">提前丢话题</h3>
@@ -137,6 +160,13 @@ const closeModals = () => {
           <h3 class="font-bold text-gray-800 mb-2">急救功能</h3>
           <p class="text-gray-600 text-sm">
             冷场了？点急救，从没翻过的话题里抽一个救场
+          </p>
+        </div>
+        <div class="bg-gradient-to-br from-slate-900 to-indigo-900 rounded-2xl p-6 shadow-md text-white">
+          <div class="text-3xl mb-3">🎭</div>
+          <h3 class="font-bold mb-2">匿名回音墙</h3>
+          <p class="text-white/70 text-sm">
+            结束后聊过的话题自动匿名沉淀，只显示内容不署名，聚会语录随时回看
           </p>
         </div>
       </div>

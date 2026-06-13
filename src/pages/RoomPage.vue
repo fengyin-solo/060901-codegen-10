@@ -3,6 +3,7 @@ import { ref, computed, onMounted } from 'vue'
 import { useRoute, useRouter } from 'vue-router'
 import { useRoom } from '@/composables/useRoom'
 import { useExpire } from '@/composables/useExpire'
+import { useEchoWall } from '@/composables/useEchoWall'
 import { allTopics, getRandomQuestion } from '@/topics'
 import type { Topic, TopicType, TopicTemplate } from '@/types'
 import { TOPIC_COLORS, TOPIC_EMOJIS } from '@/types'
@@ -14,6 +15,7 @@ const route = useRoute()
 const router = useRouter()
 const { loadRoom, currentRoom, addTopic, removeTopic, startGame, error, loadRooms } = useRoom()
 const { isRoomExpired, getExpirationWarning } = useExpire()
+const { hasEchoWallForRoom, loadEchoWalls } = useEchoWall()
 
 const topicContent = ref('')
 const selectedType = ref<TopicType>('trouble')
@@ -43,6 +45,7 @@ const expirationWarning = computed(() =>
 
 onMounted(() => {
   loadRooms()
+  loadEchoWalls()
   const success = loadRoom(roomId.value)
   if (!success) {
     router.push('/')
@@ -63,6 +66,10 @@ onMounted(() => {
     authorName.value = currentRoom.value.members[0].name
   }
 })
+
+const goToEchoWall = () => {
+  router.push('/echo-wall')
+}
 
 const selectType = (type: TopicType) => {
   selectedType.value = type
@@ -141,13 +148,22 @@ const goToGame = () => {
           <span>返回</span>
         </button>
         
-        <button 
-          v-if="currentRoom.status === 'ended'"
-          class="px-4 py-2 bg-green-500 text-white rounded-full text-sm font-medium"
-          @click="goToGame"
-        >
-          查看结果
-        </button>
+        <div class="flex items-center gap-3">
+          <button 
+            class="px-4 py-2 bg-slate-900/80 text-white rounded-full text-sm font-medium flex items-center gap-1.5 hover:bg-slate-900 transition-colors backdrop-blur-sm"
+            @click="goToEchoWall"
+          >
+            <span>🎭</span>
+            回音墙
+          </button>
+          <button 
+            v-if="currentRoom.status === 'ended'"
+            class="px-4 py-2 bg-green-500 text-white rounded-full text-sm font-medium"
+            @click="goToGame"
+          >
+            查看结果
+          </button>
+        </div>
       </div>
 
       <div class="bg-white rounded-3xl p-6 shadow-lg mb-6">

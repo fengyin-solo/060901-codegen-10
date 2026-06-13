@@ -63,3 +63,22 @@ export const AVATAR_EMOJIS = [
   '😀', '😎', '🥳', '🤗', '😇', '🤩', '😜', '🤭',
   '🐱', '🐶', '🐼', '🦊', '🐨', '🐯', '🦁', '🐸'
 ]
+
+export interface EchoQuote {
+  id: string
+  content: string
+  type: TopicType
+  color: string
+  createdAt: string
+}
+
+export interface EchoWall {
+  id: string
+  roomId: string
+  roomName: string
+  createdAt: string
+  expiresAt: string
+  quotes: EchoQuote[]
+  totalTopics: number
+  totalMembers: number
+}

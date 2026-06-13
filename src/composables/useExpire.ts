@@ -1,4 +1,4 @@
-import { getRooms, saveRooms } from '@/utils/storage'
+import { getRooms, saveRooms, cleanExpiredEchoWalls } from '@/utils/storage'
 import { getDaysRemaining } from '@/utils/helpers'
 
 export function useExpire() {
@@ -14,6 +14,8 @@ export function useExpire() {
       saveRooms(validRooms)
       console.log(`已清理 ${expiredCount} 个过期房间`)
     }
+    
+    cleanExpiredEchoWalls()
     
     return expiredCount
   }

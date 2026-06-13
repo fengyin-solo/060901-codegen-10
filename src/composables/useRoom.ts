@@ -8,6 +8,7 @@ import {
   generateId, generateRoomCode, addDays, getRandomItem, shuffleArray 
 } from '@/utils/helpers'
 import { AVATAR_EMOJIS } from '@/types'
+import { useEchoWall } from './useEchoWall'
 
 export function useRoom() {
   const rooms = ref<Room[]>([])
@@ -162,6 +163,11 @@ export function useRoom() {
 
     room.status = 'ended'
     saveRoom(room)
+    
+    if (room.topics.filter(t => t.isFlipped).length > 0) {
+      const { createEchoWallFromRoom } = useEchoWall()
+      createEchoWallFromRoom(room)
+    }
     
     if (currentRoom.value?.id === roomId) {
       currentRoom.value = room
